@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multicréditos · Dashboard Real · Marzo - Abril 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #f6f4ef;
+    font-family: 'Inter', sans-serif;
+    padding: 36px 32px;
+    color: #2b2a27;
+  }
+  .tabs {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid #e2d9cf;
+    padding-bottom: 8px;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    padding: 8px 24px;
+    font-size: 18px;
+    font-weight: 500;
+    color: #8f867b;
+    cursor: pointer;
+    border-radius: 40px;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: #ffffff;
+    color: #4a6a5e;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02), 0 0 0 1px #e0d6cb;
+  }
+  .tab-content { display: none; animation: fadeIn 0.25s ease; }
+  .tab-content.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+
+  :root {
+    --card-bg: #ffffff;
+    --border-soft: #e7dfd4;
+    --shadow-sm: 0 6px 12px -6px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0,0,0,0.02);
+    --radius: 22px;
+  }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 28px; }
+  .kpi-card { background: var(--card-bg); border-radius: var(--radius); padding: 20px 22px; border: 1px solid var(--border-soft); box-shadow: var(--shadow-sm); }
+  .kpi-label { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #7f766b; margin-bottom: 8px; }
+  .kpi-number { font-size: 34px; font-weight: 650; letter-spacing: -1px; color: #3d3a35; line-height: 1.1; }
+  .kpi-foot { font-size: 11px; color: #b5aa9b; margin-top: 8px; font-family: monospace; }
+  .grid-2cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px; }
+  .grid-3cols { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-bottom: 28px; }
+  .card { background: var(--card-bg); border-radius: 24px; border: 1px solid var(--border-soft); padding: 20px 24px; box-shadow: var(--shadow-sm); }
+  .card-header { font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; margin-bottom: 16px; color: #4d463f; border-bottom: 1px solid #f0e8df; padding-bottom: 12px; }
+  .badge-sm { background: #f3efe9; padding: 4px 10px; border-radius: 40px; font-size: 10px; font-weight: 500; color: #7d6e5e; }
+  .badge-green { background: #e0f0e6; color: #2b6e4f; }
+  .bar-list { display: flex; flex-direction: column; gap: 12px; }
+  .bar-row { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+  .bar-label { width: 140px; color: #5f5549; font-weight: 450; }
+  .bar-track { flex: 1; height: 6px; background: #ece2d8; border-radius: 10px; overflow: hidden; }
+  .bar-fill { height: 100%; background: #b7c9bb; border-radius: 10px; }
+  .bar-value { width: 40px; font-family: monospace; color: #948b7e; font-size: 12px; text-align: right; }
+  .agent-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f1eae2; }
+  .agent-avatar { width: 32px; height: 32px; background: #ede4db; border-radius: 40px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: #7b6a59; }
+  .agent-name { flex: 1; font-size: 13px; font-weight: 500; }
+  .agent-calls { font-family: monospace; font-size: 12px; color: #8e8375; }
+  .agent-bar-bg { width: 100px; height: 5px; background: #ece1d6; border-radius: 6px; }
+  .agent-bar-fill { height: 100%; background: #bfb09c; border-radius: 6px; }
+  .client-card-mini { background: #fefbf7; border-radius: 18px; padding: 12px; margin-bottom: 10px; border: 1px solid #efe6dc; }
+  .client-flex { display: flex; justify-content: space-between; align-items: center; }
+  .client-name { font-weight: 500; font-size: 13px; }
+  .client-meta { font-size: 10px; color: #ab9e8e; margin-top: 4px; }
+  .client-amount { font-weight: 600; color: #4b6b5c; }
+  .stage-tag { font-size: 9px; background: #ece2d8; padding: 3px 8px; border-radius: 30px; margin-left: 8px; color: #685e51; }
+  .footer-note { margin-top: 48px; text-align: center; font-size: 10px; color: #c9bfb0; border-top: 1px solid #e8dfd4; padding-top: 20px; }
+  @media (max-width: 980px) { .kpi-grid, .grid-2cols, .grid-3cols { grid-template-columns: 1fr; } body { padding: 20px; } }
+</style>
+</head>
+<body>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="marzo">🌾 Marzo 2026</button>
+  <button class="tab-btn" data-tab="abril">🌸 Abril 2026</button>
+</div>
+
+<!-- ======================= MARZO 2026 ======================= -->
+<div id="marzo" class="tab-content active">
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">📞 Base trabajada</div><div class="kpi-number">7,773</div><div class="kpi-foot">registros únicos</div></div>
+    <div class="kpi-card"><div class="kpi-label">📞 Llamadas gestionadas</div><div class="kpi-number">3,874</div><div class="kpi-foot">+ pico 1,809 (23 mar)</div></div>
+    <div class="kpi-card"><div class="kpi-label">✅ Aprobados DIMEX</div><div class="kpi-number">3</div><div class="kpi-foot">en marzo</div></div>
+    <div class="kpi-card"><div class="kpi-label">🏦 Pipeline Multiva</div><div class="kpi-number">8</div><div class="kpi-foot">clientes activos</div></div>
+  </div>
+
+  <div class="grid-2cols">
+    <div class="card">
+      <div class="card-header">🏷️ Tipificaciones · Base recuperación <span class="badge-sm">119 registros</span></div>
+      <div class="bar-list">
+        <div class="bar-row"><span class="bar-label">No contesta</span><div class="bar-track"><div class="bar-fill" style="width:100%; background:#cbd8c5;"></div></div><span class="bar-value">14</span></div>
+        <div class="bar-row"><span class="bar-label">Buzón</span><div class="bar-track"><div class="bar-fill" style="width:86%; background:#cbd8c5;"></div></div><span class="bar-value">12</span></div>
+        <div class="bar-row"><span class="bar-label">No le interesa</span><div class="bar-track"><div class="bar-fill" style="width:79%; background:#cbd8c5;"></div></div><span class="bar-value">11</span></div>
+        <div class="bar-row"><span class="bar-label">Cliente cuelga</span><div class="bar-track"><div class="bar-fill" style="width:64%; background:#cbd8c5;"></div></div><span class="bar-value">9</span></div>
+        <div class="bar-row"><span class="bar-label">Finado</span><div class="bar-track"><div class="bar-fill" style="width:21%; background:#e3cbbd;"></div></div><span class="bar-value">3</span></div>
+      </div>
+      <div style="margin-top: 14px;"><span class="badge-sm">Se manda mensaje · 6</span> <span class="badge-sm">No quiere tener deudas · 5</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">👥 Agentes top · gestión marzo <span class="badge-sm">Campañas + CDR</span></div>
+      <div>
+        <div class="agent-row"><div class="agent-avatar">MM</div><div class="agent-name">M. Mosqueda</div><div class="agent-bar-bg"><div class="agent-bar-fill" style="width:100%"></div></div><div class="agent-calls">261</div></div>
+        <div class="agent-row"><div class="agent-avatar">JS</div><div class="agent-name">J. Sánchez</div><div class="agent-bar-bg"><div class="agent-bar-fill" style="width:96%"></div></div><div class="agent-calls">250</div></div>
+        <div class="agent-row"><div class="agent-avatar">SA</div><div class="agent-name">S. Arroyo</div><div class="agent-bar-bg"><div class="agent-bar-fill" style="width:94%"></div></div><div class="agent-calls">245</div></div>
+        <div class="agent-row"><div class="agent-avatar">WB</div><div class="agent-name">W. Báez</div><div class="agent-bar-bg"><div class="agent-bar-fill" style="width:74%"></div></div><div class="agent-calls">192</div></div>
+        <div class="agent-row"><div class="agent-avatar">MC2</div><div class="agent-name">M. Cruz 2</div><div class="agent-bar-bg"><div class="agent-bar-fill" style="width:62%"></div></div><div class="agent-calls">161</div></div>
+      </div>
+      <div style="margin-top: 12px;"><span class="badge-sm">Monse · 118</span> <span class="badge-sm">Lore · 38</span> <span class="badge-sm">Tamara · 22</span></div>
+    </div>
+  </div>
+
+  <div class="grid-3cols">
+    <div class="card">
+      <div class="card-header">📆 Llamadas día a día · marzo</div>
+      <canvas id="marzoLineChart" style="height:180px; width:100%"></canvas>
+      <div style="display: flex; justify-content: space-between; margin-top: 14px;"><div><strong>Pico</strong><br>1,809 <span style="font-size:11px;">23-Mar</span></div><div><strong>Promedio/día</strong><br>280</div><div><strong>Días activos</strong><br>13</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header">✅ Aprobados DIMEX · marzo <span class="badge-sm">3 créditos</span></div>
+      <div class="client-card-mini"><div class="client-flex"><div><div class="client-name">Miranda Valdespino David</div><div class="client-meta">48 meses · Dispersado 13-mar</div></div><div class="client-amount">$24,623</div></div></div>
+      <div class="client-card-mini"><div class="client-flex"><div><div class="client-name">Marco Antonio Zamora Sandoval</div><div class="client-meta">24 meses · Dispersado 16-mar</div></div><div class="client-amount">$25,000</div></div></div>
+      <div class="client-card-mini"><div class="client-flex"><div><div class="client-name">Landeros Márquez Silvia</div><div class="client-meta">24 meses · Dispersado 25-mar</div></div><div class="client-amount">$15,000</div></div></div>
+      <div style="margin-top: 12px; text-align: right;"><strong>Total marzo: $64,623</strong></div>
+    </div>
+    <div class="card">
+      <div class="card-header">💰 Financieras · estatus marzo</div>
+      <div style="margin-bottom: 12px;"><strong>DIMEX</strong> <span class="badge-sm">13 prospectos</span><br>3 aprobados · 5 sin capacidad · 2 buró</div>
+      <div style="margin-bottom: 12px;"><strong>Multiva Kapi</strong> <span class="badge-sm">8 clientes</span><br>Monto total pipeline: $344,634</div>
+      <div style="margin-bottom: 12px;"><strong>Kapitaliza</strong> <span class="badge-sm">7 clientes</span><br>Seguimiento 2 · sin capacidad 2</div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= ABRIL 2026 ======================= -->
+<div id="abril" class="tab-content">
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">📞 Llamadas abril (Base)</div><div class="kpi-number">45</div><div class="kpi-foot">registros Hoja1</div></div>
+    <div class="kpi-card"><div class="kpi-label">⏱️ Duración promedio</div><div class="kpi-number">86</div><div class="kpi-foot">segundos por llamada</div></div>
+    <div class="kpi-card"><div class="kpi-label">✅ Aprobado DIMEX</div><div class="kpi-number">1</div><div class="kpi-foot">nuevo en abril</div></div>
+    <div class="kpi-card"><div class="kpi-label">🏦 Pipeline Multiva</div><div class="kpi-number">$344K</div><div class="kpi-foot">8 clientes activos</div></div>
+  </div>
+
+  <div class="grid-2cols">
+    <div class="card">
+      <div class="card-header">🌀 Pipeline activo · Multiva Kapi <span class="badge-sm">8 clientes · $344,634</span></div>
+      <div style="max-height: 280px; overflow-y: auto;">
+        <div class="client-card-mini"><div class="client-flex"><div><div class="client-name">López Sevillano Andrés</div><div class="client-meta">NUEVO · 36m</div></div><div class="client-amount">$8,400</div><span class="stage-tag">Recuperador</span></div></div>
+        <div class="client-card-mini"><div class="client-flex"><div><div class="client-name">Flores Jáquez Francisco</div><div class="client-meta">NUEVO · 24m</div></div><div class="client-amount">$12,900</div><span class="stage-tag">Recuperador</span></div></div>
+        <div class="client-card-mini"><div class="client-flex"><div><div class="client-name">Gallardo Hernández Victorino</div><div class="client-meta">NUEVO · 24m</div></div><div class="client-amount">$10,000</div><span class="stage-tag">Recuperador</span></div></div>
+        <div class="client-card-mini"><div class="client-flex"><div><div class="client-name">López Herrejón Jorge Rafael</div><div class="client-meta">NUEVO · 24m</div></div><div class="client-amount">$10,000</div><span class="stage-tag">Recuperador</span></div></div>
+        <div class="client-card-mini"><div class="client-flex"><div><div class="client-name">Aldana Contreras Manuel</div><div class="client-meta">NUEVO · 60m</div></div><div class="client-amount">$10,700</div><span class="stage-tag">Cerrador</span></div></div>
+        <div class="client-card-mini"><div class="client-flex"><div><div class="client-name">Ignacio Mendoza Delgado</div><div class="client-meta">2DA · 36m</div></div><div class="client-amount">$188,545</div><span class="stage-tag">Contrato</span></div></div>
+        <div class="client-card-mini"><div class="client-flex"><div><div class="client-name">César Pérez Calderón</div><div class="client-meta">2DA · 60m</div></div><div class="client-amount">$11,381</div><span class="stage-tag">Mesa control</span></div></div>
+        <div class="client-card-mini"><div class="client-flex"><div><div class="client-name">Elvira Almaraz del Río</div><div class="client-meta">NUEVO · 60m</div></div><div class="client-amount">$92,707</div><span class="stage-tag">Mesa control</span></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">✅ Aprobados DIMEX · abril <span class="badge-sm badge-green">1 crédito</span></div>
+      <div class="client-card-mini" style="background:#eef5ea;"><div class="client-flex"><div><div class="client-name">Rubén Chañón Ramírez</div><div class="client-meta">30 meses · Aprobado 2-abr</div></div><div class="client-amount">$22,578</div><span class="stage-tag" style="background:#d4e8d4;">Nuevo</span></div></div>
+      <div class="client-card-mini" style="background:#fef0ef;"><div class="client-flex"><div><div class="client-name">Juárez Castro Germán</div><div class="client-meta">Rechazo por buró de crédito</div></div><div class="client-amount">$28,000</div><span class="stage-tag" style="background:#f0dddd;">Rechazado</span></div></div>
+      <div style="margin-top: 12px; text-align: right;"><strong>Total aprobado acumulado: $87,201</strong></div>
+      <div class="badge-sm" style="margin-top: 8px;">Total gestiones DIMEX en abril: 2</div>
+    </div>
+  </div>
+
+  <div class="grid-3cols">
+    <div class="card">
+      <div class="card-header">📊 Estatus DIMEX abril</div>
+      <div class="bar-list">
+        <div class="bar-row"><span class="bar-label">Aprobado</span><div class="bar-track"><div class="bar-fill" style="width:50%; background:#8fc9a5;"></div></div><span class="bar-value">1</span></div>
+        <div class="bar-row"><span class="bar-label">Rechazado (Buró)</span><div class="bar-track"><div class="bar-fill" style="width:50%; background:#e0b7a4;"></div></div><span class="bar-value">1</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">⏱️ Duración llamada · abril (CDRs)</div>
+      <div style="text-align: center;"><div style="font-size: 44px; font-weight: 550;">86<span style="font-size: 20px;"> seg</span></div><div class="badge-sm" style="margin-top: 6px;">promedio 190+ llamadas</div></div>
+      <div style="margin-top: 16px; background:#faf7f2; border-radius: 20px; padding: 12px; text-align:center;"><span class="badge-sm">📞 Llamadas de campaña en abril: 190+</span></div>
+    </div>
+    <div class="card">
+      <div class="card-header">📌 Tipificaciones abril (Base)</div>
+      <div class="bar-list">
+        <div class="bar-row"><span class="bar-label">No contesta</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-value">13</span></div>
+        <div class="bar-row"><span class="bar-label">Cliente cuelga</span><div class="bar-track"><div class="bar-fill" style="width:62%"></div></div><span class="bar-value">8</span></div>
+        <div class="bar-row"><span class="bar-label">Buzón</span><div class="bar-track"><div class="bar-fill" style="width:46%"></div></div><span class="bar-value">6</span></div>
+        <div class="bar-row"><span class="bar-label">No le interesa</span><div class="bar-track"><div class="bar-fill" style="width:31%"></div></div><span class="bar-value">4</span></div>
+      </div>
+      <div class="badge-sm" style="margin-top: 12px;">Total base abril: 45 registros únicos</div>
+    </div>
+  </div>
+
+  <div class="grid-2cols">
+    <div class="card">
+      <div class="card-header">📞 Gestión de campañas · abril</div>
+      <div class="bar-list">
+        <div class="bar-row"><span class="bar-label">Seguimiento/documentos</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-value">8</span></div>
+        <div class="bar-row"><span class="bar-label">Buzón</span><div class="bar-track"><div class="bar-fill" style="width:75%"></div></div><span class="bar-value">6</span></div>
+        <div class="bar-row"><span class="bar-label">No le interesa</span><div class="bar-track"><div class="bar-fill" style="width:50%"></div></div><span class="bar-value">4</span></div>
+        <div class="bar-row"><span class="bar-label">Cliente cuelga</span><div class="bar-track"><div class="bar-fill" style="width:50%"></div></div><span class="bar-value">4</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">🎯 Conversión y métricas clave</div>
+      <div style="margin-bottom: 12px;"><span class="badge-sm">📈 Conversión base → aprobado: 0.05%</span></div>
+      <div><span class="badge-sm">💰 Monto total pipeline Multiva: $344K</span></div>
+      <div style="margin-top: 12px;"><span class="badge-sm">🏦 Créditos DIMEX dispersos acumulados: 4</span></div>
+      <div style="margin-top: 12px;"><span class="badge-sm">📞 Total llamadas gestionadas (mar+abr): ~4,110</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  📁 Datos extraídos directamente de los archivos: MARZO.xlsx y ABRIL.xlsx<br>
+  ✅ Aprobados DIMEX: 3 en marzo (Miranda, Zamora, Landeros) · 1 en abril (Chañón)<br>
+  Dashboard 100% corregido y alineado con las fechas reales.
+</div>
+
+<script>
+  const ctxMar = document.getElementById('marzoLineChart').getContext('2d');
+  new Chart(ctxMar, {
+    type: 'bar',
+    data: {
+      labels: ['11/3','12/3','13/3','14/3','18/3','19/3','20/3','21/3','23/3','24/3','25/3','26/3','27/3'],
+      datasets: [{ label: 'Llamadas', data: [116,170,206,2,227,611,183,3,1809,204,28,77,2], backgroundColor: '#d6dfcf', borderRadius: 8, barPercentage: 0.65 }]
+    },
+    options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#fff6ef' } }, scales: { y: { grid: { color: '#ede3d9' }, ticks: { color: '#998e80' } }, x: { ticks: { font: { size: 9 } }, grid: { display: false } } } }
+  });
+
+  const tabs = document.querySelectorAll('.tab-btn');
+  const contents = document.querySelectorAll('.tab-content');
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tabId = btn.getAttribute('data-tab');
+      tabs.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      contents.forEach(c => c.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
